@@ -40,10 +40,21 @@ Describe -Name 'Find-ServerReverseGeocode' -Fixture {
         Find-ServerReverseGeocode @commonParams -Location $Location
         Should -Invoke -CommandName Invoke-RestMethod -Times 1 -Exactly -ModuleName $env:BHProjectName
     }
-    It -Name 'sends whole-number coordinates as x, y' -Test {
-        Find-ServerReverseGeocode @commonParams -Location @{ x = -77; y = 38 }
+    It -Name 'sends whole and fractional coordinates as x, y in a decimal-comma culture' -Test {
+        $originalCulture = [cultureinfo]::CurrentCulture
+        try {
+            [cultureinfo]::CurrentCulture = 'de-DE'
+            Find-ServerReverseGeocode @commonParams -Location @{ x = -77; y = 38 }
+            Find-ServerReverseGeocode @commonParams -Location @{ x = -77.3; y = 38.8 }
+        }
+        finally {
+            [cultureinfo]::CurrentCulture = $originalCulture
+        }
         Should -Invoke -CommandName Invoke-RestMethod -Times 1 -Exactly -ModuleName $env:BHProjectName -ParameterFilter {
             $Body.location -eq '-77, 38'
+        }
+        Should -Invoke -CommandName Invoke-RestMethod -Times 1 -Exactly -ModuleName $env:BHProjectName -ParameterFilter {
+            $Body.location -eq '-77.3, 38.8'
         }
     }
     It -Name 'rejects a location with <Case>' -ForEach $invalidLocations -Test {

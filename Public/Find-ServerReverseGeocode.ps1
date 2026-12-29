@@ -87,7 +87,7 @@ function Find-ServerReverseGeocode {
             Body    = @{
                 f        = 'json'
                 token    = $Token
-                location = '{0}, {1}' -f $Location.x, $Location.y
+                location = [string]::Format([cultureinfo]::InvariantCulture, '{0}, {1}', $Location.x, $Location.y)
             }
         }
 
