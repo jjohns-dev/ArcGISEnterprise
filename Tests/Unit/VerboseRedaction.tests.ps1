@@ -24,6 +24,8 @@ Describe -Name 'Verbose output redacts the token' -Fixture {
         $response = { [PSCustomObject] @{ id = '0123456789ABCDEF'; services = @(); folders = @(); addResults = @(); deleteResults = @() } }
         Mock -CommandName Invoke-RestMethod -MockWith $response -ModuleName $env:BHProjectName
         Mock -CommandName Invoke-WebRequest -MockWith $response -ModuleName $env:BHProjectName
+        # SOME HOSTS REPORT NO CONSOLE WIDTH, SO Out-String RETURNS BLANK TEXT; LOGGING MUST NOT DEPEND ON IT
+        Mock -CommandName Out-String -MockWith { '' } -ModuleName $env:BHProjectName
     }
     It -Name '<Name> writes verbose output without the token' -ForEach $verboseFunctions -Test {
         $verbose = & $Name @Params -Context $context -Token $token -Verbose 4>&1 | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] }

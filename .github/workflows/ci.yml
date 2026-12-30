@@ -16,7 +16,7 @@ jobs:
     uses: jjohns-dev/pwsh-module-ci/.github/workflows/ci.yml@v2
     with:
       os-matrix: '["ubuntu-latest"]'
-      min-tests: 950 # 960 executed - min(floor(960 * 0.05), 10) = 960 - 10
+      min-tests: 952 # 962 executed - min(floor(962 * 0.05), 10) = 962 - 10
     permissions:
       contents: read
       checks: write
