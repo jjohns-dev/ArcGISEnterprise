@@ -9,7 +9,7 @@
     RootModule        = 'ArcGISEnterprise.psm1'
 
     # Version number of this module. Semantic versioning; see the Release section of CONTRIBUTING.md.
-    ModuleVersion     = '3.0.2'
+    ModuleVersion     = '3.0.3'
 
     # Supported PSEditions
     CompatiblePSEditions = @('Core')

@@ -44,7 +44,7 @@ function Publish-PortalDataStoreLayer {
         PS C:\> Get-PortalJobStatus -JobId $pub.jobId -DataStoreId $pub.datastoreId -ServerId $pub.serverId @commonParams
         Publishes as ... layers all datasets in the 'DataStore_data_owner' DataStore item in Portal. Then check the job status.
     .EXAMPLE
-        PS C:\> $sync = Publish-PortalDataStoreLayer -DataStoreId -SyncItemInfo $item.id @commonParams
+        PS C:\> $sync = Publish-PortalDataStoreLayer -DataStoreId $item.id -SyncItemInfo @commonParams
         PS C:\> Get-PortalJobStatus -JobId $sync.jobId -DataStoreId $sync.datastoreId -ServerId $sync.serverId @commonParams
         Syncs and update all layer item properties using using source dataset's metadata. Then check the job status.
     .NOTES
@@ -113,7 +113,7 @@ function Publish-PortalDataStoreLayer {
                 $body = @{ f = 'json'; token = $Token; datastoreId = $DataStoreId }
 
                 # CHECK FOR SYNC ITEM INFO
-                if ($PSBoundParameters.ContainsKey('SyncItemInfo')) { $restParams['Body'].Add('syncItemInfo', $true) }
+                if ($SyncItemInfo) { $body['syncItemInfo'] = 'true' }
             }
         }
 
@@ -125,7 +125,7 @@ function Publish-PortalDataStoreLayer {
         }
 
         # OUTPUT VERBOSE
-        Write-Verbose -Message (ConvertTo-RedactedHashtable -InputObject $restParams['Body'] | Out-String)
+        Write-Verbose -Message (ConvertTo-RedactedHashtable -InputObject $restParams['Body'] | ConvertTo-Json -Depth 5 -Compress)
 
         # ADD CERTIFICATE SKIP IF PROVIDED
         if ($PSBoundParameters.ContainsKey('SkipCertificateCheck')) { $restParams['SkipCertificateCheck'] = $true }
