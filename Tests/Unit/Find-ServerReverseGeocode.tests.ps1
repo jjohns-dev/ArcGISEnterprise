@@ -46,6 +46,19 @@ Describe -Name 'Find-ServerReverseGeocode' -Fixture {
             $Body.location -eq '-77, 38'
         }
     }
+    It -Name 'formats coordinates with a period decimal separator under a comma-decimal culture' -Test {
+        $originalCulture = [System.Threading.Thread]::CurrentThread.CurrentCulture
+        try {
+            [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::GetCultureInfo('de-DE')
+            Find-ServerReverseGeocode @commonParams -Location @{ x = -77.3; y = 38.8 }
+        }
+        finally {
+            [System.Threading.Thread]::CurrentThread.CurrentCulture = $originalCulture
+        }
+        Should -Invoke -CommandName Invoke-RestMethod -Times 1 -Exactly -ModuleName $env:BHProjectName -ParameterFilter {
+            $Body.location -eq '-77.3, 38.8'
+        }
+    }
     It -Name 'rejects a location with <Case>' -ForEach $invalidLocations -Test {
         { Find-ServerReverseGeocode @commonParams -Location $Location } | Should -Throw -ExpectedMessage "*parameter 'Location'*"
         Should -Invoke -CommandName Invoke-RestMethod -Times 0 -Exactly -ModuleName $env:BHProjectName
